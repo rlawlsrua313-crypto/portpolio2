@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "expense": {
+      "type": "stdio",
+      "command": ".venv/Scripts/python.exe",
+      "args": ["mcp_server/expense_server.py"],
+      "env": { "PYTHONIOENCODING": "utf-8" }
+    },
+    "kordoc": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "kordoc@4.25.86", "mcp"],
+      "env": { "KORDOC_ROOT": "." }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설비 도면</title>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header id="topbar">
+  <span id="role"></span>
+  <span id="editing-by" hidden></span>
+  <span class="ed-only" id="editor-bar">
+    <button id="save-state" type="button" class="ok">저장됨</button>
+    <button id="btn-undo" type="button">되돌리기</button>
+    <button id="btn-pcnames" type="button">PC 이름 관리</button>
+    <button id="btn-drawing" type="button">도면 바꾸기</button>
+    <input id="drawing-file" type="file" accept=".pdf" hidden>
+    <span id="drawing-info"></span>
+    <span id="site-url">현장 주소: -</span>
+  </span>
+  <span class="spacer"></span>
+  <button id="btn-edit" type="button" class="view-only">편집</button>
+  <button id="btn-end" type="button" class="ed-only">편집 끝내기</button>
+</header>
+<nav id="tools" class="ed-only">
+  <button type="button" class="tool" id="tool-select" data-mode="select">이동·선택</button>
+  <button type="button" class="tool" id="tool-line-rect" data-mode="line-rect">라인 (사각형)</button>
+  <button type="button" class="tool" id="tool-line-poly" data-mode="line-poly">라인 (다각형)</button>
+  <button type="button" class="tool" id="tool-eq-rect" data-mode="eq-rect">설비 (사각형)</button>
+  <button type="button" class="tool" id="tool-eq-poly" data-mode="eq-poly">설비 (다각형)</button>
+  <button type="button" class="tool" id="tool-motor" data-mode="motor">모터</button>
+  <button type="button" class="tool" id="tool-sensor" data-mode="sensor">센서</button>
+  <button type="button" class="tool" id="tool-warehouse" data-mode="warehouse">창고</button>
+  <button type="button" class="tool" id="tool-walk" data-mode="walk">통로</button>
+  <button type="button" class="tool" id="tool-delete" data-mode="delete">삭제</button>
+  <div id="tool-hint"></div>
+  <div id="unassigned"></div>
+</nav>
+<div id="map-wrap">
+  <div id="map"></div>
+  <div id="search">
+    <input id="q" type="text" placeholder="모터 이름·품번 검색" autocomplete="off">
+    <ul id="results" hidden></ul>
+  </div>
+  <div id="crumbs"></div>
+  <div id="toast" hidden></div>
+  <div id="no-drawing" hidden>도면이 아직 없습니다</div>
+</div>
+<aside id="panel" hidden></aside>
+<aside id="edit-panel" hidden></aside>
+<div id="photo-overlay" hidden><img alt=""></div>
+<div id="pc-names" hidden>
+  <div id="pcn-box" role="dialog" aria-modal="true" aria-label="PC 이름 관리">
+    <h2>PC 이름 관리</h2>
+    <table>
+      <thead><tr><th>IP</th><th>이름</th><th></th></tr></thead>
+      <tbody id="pcn-rows"></tbody>
+      <tfoot><tr>
+        <td><input id="pcn-ip" type="text" placeholder="IP" aria-label="IP" autocomplete="off"></td>
+        <td><input id="pcn-name" type="text" placeholder="이름" aria-label="이름" autocomplete="off"></td>
+        <td><button id="pcn-add" type="button">추가</button></td>
+      </tr></tfoot>
+    </table>
+    <div id="pcn-err"></div>
+    <h3>최근 접속, 이름 없음</h3>
+    <div id="pcn-recent"></div>
+    <div id="pcn-recent-empty" hidden>없음</div>
+    <div class="buttons"><button id="pcn-close" type="button">닫기</button></div>
+  </div>
+</div>
+<div id="login" hidden>
+  <form id="login-box" autocomplete="off">
+    <p id="login-intro"></p>
+    <input id="login-pw" type="password" aria-label="편집 비밀번호" autocomplete="current-password">
+    <div id="login-msg"></div>
+    <div class="buttons">
+      <button id="login-ok" type="submit">확인</button>
+      <button id="login-cancel" type="button">취소</button>
+    </div>
+  </form>
+</div>
+<script>window.MAP_AUTOSTART = false;</script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/view.js"></script>
+<script src="/static/edit.js"></script>
+<script src="/static/session.js"></script>
+</body>
+</html>

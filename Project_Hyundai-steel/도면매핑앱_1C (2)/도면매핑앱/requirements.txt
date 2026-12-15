@@ -1,0 +1,5 @@
+flask
+pymupdf
+pillow>=10.1
+pytest
+openpyxl

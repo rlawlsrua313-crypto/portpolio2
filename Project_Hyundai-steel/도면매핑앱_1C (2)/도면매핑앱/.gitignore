@@ -1,0 +1,11 @@
+.superpowers/
+__pycache__/
+.pytest_cache/
+data/
+tiles/
+photos/
+backup/
+node_modules/
+map_server_log.txt
+map_server_err.txt
+도면넣기/

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설비 도면</title>
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/vendor/pretendard/pretendard.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+<header id="topbar">
+  <img class="brand-logo" src="/static/logo-hyundai-steel.png" alt="HYUNDAI STEEL">
+  <span class="brand-sep" aria-hidden="true"></span>
+  <span class="brand-title">설비 도면</span>
+  <span id="role" class="chip neutral"></span>
+  <span id="editing-by" class="chip warn" hidden></span>
+  <span class="grow"></span>
+  <span class="ed-only" id="editor-bar">
+    <button id="save-state" type="button" class="chip ok">저장됨</button>
+    <button id="btn-undo" type="button" class="btn ghost">되돌리기</button>
+    <button id="btn-table" type="button" class="btn ghost btn-collapse" data-icon="list" data-tip="목록 편집"><span class="label">목록</span></button>
+    <button id="btn-drawing" type="button" class="btn ghost btn-collapse" data-icon="drawing" data-tip="도면 바꾸기"><span class="label">도면</span></button>
+    <button id="btn-pcnames" type="button" class="btn ghost btn-collapse" data-icon="pc" data-tip="PC 이름 관리"><span class="label">PC 이름</span></button>
+    <input id="drawing-file" type="file" accept=".pdf,.png,.jpg,.jpeg" hidden>
+    <span class="info-wrap">
+      <button id="drawing-chip" type="button" class="chip"></button>
+      <button id="btn-info" type="button" class="btn icon-only ghost" data-icon="info" data-tip="현장 주소·도면 정보" aria-label="정보"></button>
+      <div id="info-pop" hidden>
+        <div id="site-url">현장 주소: -</div>
+        <div id="drawing-info"></div>
+      </div>
+    </span>
+  </span>
+  <button id="btn-edit" type="button" class="btn primary view-only">편집</button>
+  <button id="btn-end" type="button" class="btn primary ed-only">편집 끝내기</button>
+</header>
+<nav id="tools" class="ed-only" aria-label="편집 도구">
+  <div id="tools-draw" class="tool-group"></div>
+  <div id="palette" class="tool-group" aria-label="끌어다 놓기 팔레트"></div>
+  <div id="tools-lists" class="tool-group"></div>
+  <div id="tools-del" class="tool-group"></div>
+  <div id="unplaced-list" class="flyout" hidden></div>
+  <div id="unassigned-list" class="flyout" hidden></div>
+</nav>
+<main id="map-wrap">
+  <div id="map"></div>
+  <div id="search">
+    <span class="search-ico" data-icon="search" aria-hidden="true"></span>
+    <input id="q" type="text" placeholder="태그 · 품번" aria-label="검색" autocomplete="off">
+    <ul id="results" hidden></ul>
+  </div>
+  <div id="crumbs"></div>
+  <div id="key-hint" hidden></div>
+  <div id="no-drawing" hidden>도면이 아직 없습니다</div>
+</main>
+<aside id="panel" hidden></aside>
+<aside id="edit-panel" hidden></aside>
+</div>
+<div id="table-win" class="dlg" hidden>
+  <div id="tbl-box" class="dlg-box" role="dialog" aria-label="목록 편집">
+    <div class="dlg-head"><h2>목록 편집</h2><button type="button" class="dlg-x" aria-label="닫기" data-tip="닫기 (Esc)"></button></div>
+    <div id="tbl-top">
+      <span id="tbl-tabs">
+        <button type="button" class="tbl-tab" data-tab="items">모터·센서</button>
+        <button type="button" class="tbl-tab" data-tab="groups">그룹</button>
+        <button type="button" class="tbl-tab" data-tab="places">장소</button>
+      </span>
+      <input id="tbl-q" type="text" placeholder="태그·이름·품번 검색" aria-label="검색" autocomplete="off">
+      <select id="tbl-add-kind" aria-label="추가할 종류"></select>
+      <button id="tbl-add" type="button" class="btn">+ 줄 추가</button>
+      <button id="tbl-cols-reset" type="button" class="btn icon-only ghost" data-icon="cols-reset" data-tip="열 순서 처음대로" aria-label="열 순서 처음대로" hidden></button>
+      <span class="spacer"></span>
+      <button id="tbl-export" type="button" class="btn">엑셀로 내보내기</button>
+      <button id="tbl-import" type="button" class="btn">엑셀 올리기</button>
+      <input id="tbl-file" type="file" accept=".xlsx" hidden>
+      <button id="tbl-close" type="button" class="btn" data-close>닫기</button>
+    </div>
+    <div id="tbl-msg"></div>
+    <div id="tbl-scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+<div id="imp-win" class="dlg" hidden>
+  <div id="imp-box" class="dlg-box" role="dialog" aria-modal="true" aria-label="엑셀 올리기">
+    <div class="dlg-head"><h2>엑셀 올리기</h2><button type="button" class="dlg-x" aria-label="닫기" data-tip="닫기 (Esc)"></button></div>
+    <div class="dlg-body">
+      <div id="imp-summary"></div>
+      <div id="imp-body"></div>
+      <div id="imp-err"></div>
+    </div>
+    <div class="dlg-foot buttons">
+      <button id="imp-cancel" type="button" class="btn" data-close>닫기</button>
+      <button id="imp-apply" type="button" class="btn primary">적용</button>
+    </div>
+  </div>
+</div>
+<div id="drw-win" class="dlg" hidden>
+  <div id="drw-box" class="dlg-box" role="dialog" aria-modal="true" aria-label="도면 바꾸기">
+    <div class="dlg-head"><h2>도면 바꾸기</h2><button type="button" class="dlg-x" aria-label="닫기" data-tip="닫기 (Esc)"></button></div>
+    <div class="dlg-body">
+      <div id="drw-pick">
+        <h3>서버 PC 도면넣기 폴더 <span class="info-ico" data-icon="info" data-tip="보안 문서는 암호를 푼 PDF를 이 폴더에 · PNG·JPG도 가능"></span></h3>
+        <div id="drw-folder"></div>
+        <div id="drw-list"></div>
+        <div class="buttons left">
+          <button id="drw-refresh" type="button" class="btn">목록 새로고침</button>
+          <button id="drw-local" type="button" class="btn">이 PC에서 파일 고르기</button>
+          <button id="drw-blank" type="button" class="btn">빈 도면 만들기</button>
+        </div>
+      </div>
+      <div id="drw-check" hidden>
+        <div id="drw-name"></div>
+        <div id="drw-warn"></div>
+        <img id="drw-img" alt="도면 미리 보기">
+      </div>
+      <div id="drw-err"></div>
+    </div>
+    <div class="dlg-foot buttons">
+      <button id="drw-close" type="button" class="btn" data-close>닫기</button>
+      <button id="drw-back" type="button" class="btn" hidden>다른 파일 고르기</button>
+      <button id="drw-apply" type="button" class="btn primary" hidden>적용</button>
+    </div>
+  </div>
+</div>
+<div id="photo-overlay" hidden><img alt=""></div>
+<div id="pc-names" class="dlg" hidden>
+  <div id="pcn-box" class="dlg-box" role="dialog" aria-modal="true" aria-label="PC 이름 관리">
+    <div class="dlg-head"><h2>PC 이름 관리</h2><button type="button" class="dlg-x" aria-label="닫기" data-tip="닫기 (Esc)"></button></div>
+    <div class="dlg-body">
+      <table>
+        <thead><tr><th>IP</th><th>이름</th><th></th></tr></thead>
+        <tbody id="pcn-rows"></tbody>
+        <tfoot><tr>
+          <td><input id="pcn-ip" type="text" placeholder="IP" aria-label="IP" autocomplete="off"></td>
+          <td><input id="pcn-name" type="text" placeholder="이름" aria-label="이름" autocomplete="off"></td>
+          <td><button id="pcn-add" type="button" class="btn">추가</button></td>
+        </tr></tfoot>
+      </table>
+      <div id="pcn-err"></div>
+      <h3>최근 접속, 이름 없음</h3>
+      <div id="pcn-recent"></div>
+      <div id="pcn-recent-empty" hidden>없음</div>
+    </div>
+    <div class="dlg-foot buttons"><button id="pcn-close" type="button" class="btn primary" data-close>닫기</button></div>
+  </div>
+</div>
+<div id="login" class="dlg" hidden>
+  <form id="login-box" class="dlg-box" role="dialog" aria-label="편집 비밀번호" autocomplete="off">
+    <div class="dlg-body">
+      <p id="login-intro"></p>
+      <input id="login-pw" type="password" aria-label="편집 비밀번호" autocomplete="current-password">
+      <div id="login-msg"></div>
+    </div>
+    <div class="dlg-foot buttons">
+      <button id="login-cancel" type="button" class="btn">취소</button>
+      <button id="login-ok" type="submit" class="btn primary">확인</button>
+    </div>
+  </form>
+</div>
+<div id="toast" hidden></div>
+<div id="tip" role="tooltip"></div>
+<script>window.MAP_AUTOSTART = false;</script>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/icons.js"></script>
+<script src="/static/ui.js"></script>
+<script src="/static/core.js"></script>
+<script src="/static/map.js"></script>
+<script src="/static/view.js"></script>
+<script src="/static/palette.js"></script>
+<script src="/static/table.js"></script>
+<script src="/static/edit.js"></script>
+<script src="/static/session.js"></script>
+</body>
+</html>

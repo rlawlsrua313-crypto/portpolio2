@@ -1,0 +1,16 @@
+{
+  "enabledMcpjsonServers": ["expense", "kordoc"],
+  "permissions": {
+    "allow": [
+      "mcp__expense__check_expenses",
+      "mcp__expense__get_month_summary",
+      "mcp__expense__get_expense_trend",
+      "mcp__kordoc__parse_document",
+      "mcp__kordoc__detect_format"
+    ],
+    "deny": [
+      "Edit(데이터/**)",
+      "Write(데이터/**)"
+    ]
+  }
+}
